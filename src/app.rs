@@ -41,10 +41,10 @@ fn add_player(mut commands: Commands) {
 
 fn respond_to_mouse_move(
     mut query: Query<&mut Transform, With<Player>>,
-    mut mouse_motion_event: EventReader<MouseMotion>,
+    mut mouse_motion_event: MessageReader<MouseMotion>,
 ) {
     for event in mouse_motion_event.read() {
-        let mut player_position = query.single_mut();
+        let mut player_position = query.single_mut().unwrap();
         player_position.translation.x += event.delta.x / 20.0;
         player_position.translation.y -= event.delta.y / 20.0;
     }
@@ -62,7 +62,7 @@ fn get_player_position(app: &mut App) -> Vec2 {
     // else this assert goes off.
     assert_eq!(count_n_players(app), 1);
     let mut query = app.world_mut().query::<(&Transform, &Player)>();
-    let (transform, _) = query.single(app.world());
+    let (transform, _) = query.single(app.world()).unwrap();
     transform.translation.xy()
 }
 
@@ -100,7 +100,7 @@ mod tests {
         assert_eq!(get_player_position(&mut app), Vec2::new(0.0, 0.0));
 
         // Move the mouse
-        app.world_mut().send_event(bevy::input::mouse::MouseMotion {
+        app.world_mut().write_message(bevy::input::mouse::MouseMotion {
             delta: Vec2::new(100.0, 100.0),
         });
 
